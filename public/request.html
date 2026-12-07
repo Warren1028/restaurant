@@ -48,7 +48,18 @@
   #status:not(:empty) { display: block; }
   #status.error { background: #fbe3dd; color: #8a1f0f; }
   #status.ok { background: #dff0e5; color: var(--basil); font-weight: 600; }
-  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } form { padding: 22px; } }
+  @media (max-width: 640px) {
+    .two { grid-template-columns: 1fr; }
+    form { padding: 22px; border-radius: 22px; margin-bottom: 40px; }
+    .intro { padding: 36px 0 20px; }
+    .intro h1 { font-size: clamp(36px, 11vw, 46px); }
+    .lead { font-size: 16px; }
+    legend { font-size: 20px; }
+    .submit-row { flex-direction: column; align-items: stretch; }
+    .submit-row button { width: 100%; }
+    header.site .wrap { padding: 12px 0; }
+    .brand { font-size: 18px; }
+  }
 </style>
 </head>
 <body>

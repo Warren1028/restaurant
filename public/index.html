@@ -165,6 +165,48 @@
     .dish { grid-template-columns: 88px 1fr; }
     .dish .thumb { width: 88px; height: 88px; }
   }
+
+  /* Phones */
+  @media (max-width: 600px) {
+    header.site .wrap { padding: 10px 0; gap: 10px; }
+    .brand { font-size: 17px; line-height: 1.15; min-width: 0; }
+    .brand svg { width: 28px; height: 28px; flex: none; }
+    nav.main .btn { padding: 9px 14px; font-size: 14px; white-space: nowrap; }
+    .hero { padding: 36px 0 60px; }
+    .hero h1 { font-size: clamp(38px, 11vw, 52px); }
+    .hero .actions { width: 100%; }
+    .hero .actions .btn { flex: 1 1 100%; justify-content: center; }
+    .hero-photo .frame { aspect-ratio: 1 / 1; border-radius: 160px 160px 22px 22px; }
+    .hero-photo .badge { position: static; display: inline-block; margin: -36px 0 0 14px; font-size: 13px; }
+    .hero-photo svg.accent { width: 64px; height: 64px; }
+    .hero-photo .lemon { right: -6px; top: 8px; }
+    .hero-photo .tomato { left: -8px; top: 30%; width: 56px; height: 56px; }
+    .strip .track { font-size: 20px; }
+    section { padding: 56px 0; }
+    .section-head { margin-bottom: 26px; }
+    h2 { font-size: clamp(30px, 9vw, 40px); }
+    .tabs { display: flex; width: 100%; overflow-x: auto; flex-wrap: nowrap; border-radius: 16px; scrollbar-width: none; }
+    .tabs button { white-space: nowrap; padding: 9px 14px; }
+    .dish { grid-template-columns: 72px 1fr; gap: 14px; }
+    .dish .thumb { width: 72px; height: 72px; border-radius: 14px; }
+    .dish h3 { font-size: 20px; }
+    .dish-head { flex-wrap: wrap; }
+    .dish .leader { display: none; }
+    .space .photo { height: 170px; }
+    .space .body { padding: 18px 20px 22px; }
+    .space h3 { font-size: 22px; }
+    .recipe { padding: 56px 0; }
+    .recipe .steps .step { padding: 22px; }
+    .step .num { font-size: 44px; }
+    .ticket-card { padding: 26px 22px; }
+    .ticket-card dd { font-size: 16px; }
+    .cta { padding: 36px 24px; }
+    .cta h3 { font-size: 32px; }
+    .cta .btn { width: 100%; justify-content: center; }
+    footer .wrap { flex-direction: column; }
+    #chat-toggle { right: 14px; bottom: 14px; }
+    #chat-panel { left: 10px; right: 10px; width: auto; bottom: 76px; height: min(70vh, 520px); }
+  }
 </style>
 </head>
 <body>

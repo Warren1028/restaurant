@@ -161,6 +161,29 @@
     .stat:nth-child(2) { border-right: 0; }
     .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
     .split, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .surface { padding: 20px 18px; border-radius: 16px; }
+    .page-head h2 { font-size: 26px; }
+    .cal-bar { flex-direction: column; align-items: stretch; }
+    .cal-bar .row { justify-content: center; }
+    .seg { align-self: center; }
+    /* the calendar scrolls sideways on small screens instead of squeezing */
+    #cal-wrap { overflow-x: auto; padding: 12px; }
+    .cal { min-width: 680px; }
+    .cal-head { font-size: 10px; padding: 8px 4px; }
+    .cal-num .d { font-size: 13px; }
+    .cal-detail-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: 1fr; }
+    .stat { border-right: 0; border-bottom: 1px solid var(--line); }
+    .stat:last-child { border-bottom: 0; }
+    aside nav button { padding: 9px 11px; font-size: 14px; }
+    .logout { width: 100%; }
+    #tab-bookings .toolbar label, .toolbar label { min-width: 0; flex: 1 1 140px; }
+    .toolbar button { width: 100%; }
+    .row button, .row .primary, .row .ghost { flex: 1 1 auto; }
+    .login { padding: 30px 22px; }
   }
 </style>
 </head>
