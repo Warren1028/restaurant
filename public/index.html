@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Catering and Events | Restaurant</title>
+<title>Catering and Events | PLACEHOLDER: Restaurant Name</title>
 <meta name="description" content="Catering, private dinners, and events. Request your event online and chat with our assistant.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,7 +191,7 @@
   <div class="wrap">
     <a class="brand" href="#top">
       <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d2452a"/><circle cx="20" cy="20" r="12" fill="#fbf5ea"/><path d="M20 9 C27 14, 27 26, 20 31 C13 26, 13 14, 20 9 Z" fill="#2f6b4f"/></svg>
-      <span id="brand-name">Restaurant</span>
+      <span>PLACEHOLDER: Restaurant Name</span>
     </a>
     <nav class="main">
       <a class="hide-m" href="#menu">Catering</a>
@@ -293,9 +293,10 @@
         <div class="eyebrow">Visit us</div>
         <h2 style="margin: 12px 0 28px;">Come <em>hungry</em></h2>
         <dl>
-          <div><dt>Address</dt><dd id="addr">Loading…</dd></div>
-          <div><dt>Phone</dt><dd id="phone">Loading…</dd></div>
-          <div><dt>Hours</dt><dd id="hours">Loading…</dd></div>
+          <!-- Website editor: change these three lines directly. -->
+          <div><dt>Address</dt><dd>PLACEHOLDER: 123 Example St, City, ST 00000</dd></div>
+          <div><dt>Phone</dt><dd>PLACEHOLDER: (000) 000-0000</dd></div>
+          <div><dt>Hours</dt><dd>PLACEHOLDER: 10:00 AM – 10:00 PM, every day</dd></div>
         </dl>
       </div>
       <div class="cta">
@@ -308,7 +309,7 @@
 </main>
 
 <footer>
-  <div class="wrap"><span id="footer-text">© Restaurant. Catering and events.</span><span>Made with good food in mind.</span></div>
+  <div class="wrap"><span>© PLACEHOLDER: Restaurant Name. Catering and events.</span><span>Made with good food in mind.</span></div>
 </footer>
 
 <button id="chat-toggle" class="btn" aria-label="Open chat">Ask us anything</button>
@@ -424,13 +425,6 @@
   async function loadInfo() {
     const res = await fetch('/api/public/info');
     const info = await res.json();
-    const r = info.restaurant;
-    document.getElementById('brand-name').textContent = r.name;
-    document.getElementById('footer-text').textContent = `© ${r.name}. Catering and events.`;
-    document.getElementById('addr').textContent = r.address;
-    document.getElementById('phone').textContent = r.phone;
-    document.getElementById('hours').textContent = r.hours;
-    document.title = `Catering and Events | ${r.name}`;
 
     allPackages = info.packages;
     renderTabs(CATS.filter((x) => x === 'All' || allPackages.some((p) => p.category === x)));
@@ -456,7 +450,7 @@
     }
     animateCards('.card-in');
   }
-  loadInfo().catch(() => { document.getElementById('addr').textContent = 'Unavailable right now'; });
+  loadInfo().catch((err) => console.error('Could not load restaurant info:', err));
 
   // ---------- Chat widget ----------
   const KEY = 'restau_chat';
