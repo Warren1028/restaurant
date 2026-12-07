@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff admin | Restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fbf5ea; --linen: #f3e9d7; --paper: #fffdf8;
+    --tomato: #d2452a; --tomato-dark: #a93219; --saffron: #f2a93b; --basil: #2f6b4f;
+    --espresso: #2b1d14; --muted: #7a6b5d; --line: #ebe0cc;
+    --ok: #2f6b4f; --warn: #9a5b00; --bad: #b00020;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Outfit, system-ui, sans-serif; color: var(--espresso); background: var(--cream); line-height: 1.5; font-size: 15px; }
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 500; margin: 0; }
+  h2 { font-size: 30px; line-height: 1.1; }
+  h3 { font-size: 19px; margin: 26px 0 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  /* Login */
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(700px 400px at 80% 0%, #f7d9a8 0%, transparent 60%), var(--cream); }
+  .login { width: min(380px, 100%); background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 40px 34px; box-shadow: 0 30px 60px -40px rgba(43,29,20,.4); text-align: center; }
+  .login h2 { margin: 14px 0 6px; }
+  .login p { color: var(--muted); margin: 0 0 22px; }
+  .login form { display: grid; gap: 12px; text-align: left; }
+
+  /* Shell */
+  .app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+  aside { background: var(--espresso); color: var(--cream); padding: 26px 16px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px; font-family: Fraunces, serif; font-size: 19px; font-weight: 700; line-height: 1.15; }
+  .brand svg { width: 34px; height: 34px; flex: none; }
+  .brand small { display: block; font-family: Outfit, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--saffron); }
+  aside nav { display: flex; flex-direction: column; gap: 2px; }
+  aside nav button { text-align: left; background: none; border: 0; color: #cdbfae; padding: 11px 14px; border-radius: 12px; font: inherit; cursor: pointer; transition: background .2s, color .2s; }
+  aside nav button:hover { background: rgba(251,245,234,.08); color: var(--cream); }
+  aside nav button.on { background: var(--tomato); color: #fff; }
+  aside .spacer { flex: 1; }
+  aside .logout { background: none; border: 1px solid rgba(251,245,234,.25); color: #cdbfae; padding: 10px; border-radius: 12px; font: inherit; cursor: pointer; }
+  aside .logout:hover { color: var(--cream); border-color: var(--cream); }
+
+  main { padding: 34px 40px 60px; min-width: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .page-head p { margin: 4px 0 0; color: var(--muted); }
+
+  /* One surface per section: no boxes inside boxes */
+  .surface { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px; margin-bottom: 22px; }
+  .surface + .surface { margin-top: 0; }
+  .toolbar { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  .toolbar label { min-width: 150px; }
+
+  /* Stats: one connected strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-bottom: 22px; }
+  .stat { padding: 22px 24px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat .n { font-family: Fraunces, serif; font-size: 40px; line-height: 1; color: var(--tomato); }
+  .stat .l { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  /* Tables: flat, no extra borders */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #fbf6ec; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--linen); color: var(--muted); }
+  .pill.requested { background: #fdeccd; color: var(--warn); }
+  .pill.confirmed { background: #dcefe3; color: var(--ok); }
+  .pill.completed { background: #e8e6ef; color: #4a4670; }
+  .pill.cancelled { background: #f7dcdc; color: var(--bad); }
+  .pill.conflict { background: #fde0cc; color: #8a3b00; }
+
+  /* Forms */
+  input, select, textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--espresso); width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--tomato); box-shadow: 0 0 0 4px rgba(210,69,42,.12); }
+  textarea { min-height: 72px; resize: vertical; }
+  label { display: grid; gap: 5px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  .grid3 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr 1fr; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .gap-top { margin-top: 14px; }
+  button.primary { background: var(--tomato); color: #fff; border: 0; padding: 11px 20px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; box-shadow: 0 8px 18px -10px rgba(210,69,42,.8); }
+  button.primary:hover { background: var(--tomato-dark); }
+  button.ghost { background: var(--paper); border: 1px solid var(--line); color: var(--espresso); padding: 9px 16px; border-radius: 999px; cursor: pointer; font: inherit; }
+  button.ghost:hover { border-color: var(--espresso); }
+  button.danger { background: none; border: 1px solid #e9b8bf; color: var(--bad); padding: 9px 16px; border-radius: 999px; cursor: pointer; font: inherit; }
+  .msg-err { color: var(--bad); font-size: 14px; margin-top: 10px; }
+  .msg-ok { color: var(--ok); font-size: 14px; margin-top: 10px; font-weight: 500; }
+
+  /* Item rows (packages, spaces, offers): separated by hairlines, not boxes */
+  .item { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .item-head b { font-family: Fraunces, serif; font-size: 19px; font-weight: 500; }
+  .thumb { width: 64px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--linen); }
+  .add-block { background: var(--cream); border-radius: 16px; padding: 20px; margin-top: 18px; }
+  .add-block h3 { margin-top: 0; }
+
+  /* Chats */
+  .split { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
+  .chat-list { max-height: 640px; overflow-y: auto; }
+  .chat-item { padding: 14px 14px; border-radius: 14px; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .chat-item:hover { background: var(--cream); }
+  .chat-item b { display: block; font-weight: 600; }
+  .chat-item .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .thread { max-height: 430px; overflow-y: auto; border-radius: 16px; padding: 16px; background: var(--cream); }
+  .bubble { max-width: 80%; padding: 9px 13px; border-radius: 16px; margin: 6px 0; white-space: pre-wrap; background: #fff; border: 1px solid var(--line); }
+  .bubble.out { background: #f3e0d2; margin-left: auto; border-color: transparent; }
+  .bubble .muted { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* How-to guide */
+  .guide ul, .guide ol { padding-left: 20px; margin: 8px 0 14px; }
+  .guide li { margin: 6px 0; }
+  .guide h3 { margin: 18px 0 8px; }
+  .guide h3:first-child { margin-top: 0; }
+
+  /* Calendar */
+  .cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .cal-bar .row { gap: 8px; }
+  .cal-title { min-width: 220px; text-align: center; font-size: 24px; }
+  .seg { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .seg button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font: inherit; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--espresso); color: var(--cream); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--line); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+  .cal-head { background: var(--espresso); color: var(--cream); padding: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; text-align: center; }
+  .cal-day { background: var(--paper); min-height: 120px; padding: 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .cal-day.other { background: #f6f0e4; }
+  .cal-day.other .d { color: #b3a58f; }
+  .cal-num { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .cal-num .d { font-weight: 600; font-size: 14px; padding: 0 7px; border-radius: 999px; }
+  .cal-day.today .d { background: var(--tomato); color: #fff; }
+  .cal-add { border: 0; background: var(--linen); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; color: var(--espresso); line-height: 1; font-size: 15px; }
+  .cal-add:hover { background: var(--saffron); }
+  .cal-ev { text-align: left; border: 0; border-radius: 8px; padding: 4px 7px; font: inherit; font-size: 12px; cursor: pointer; background: var(--linen); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; width: 100%; }
+  .cal-ev:hover { filter: brightness(.96); }
+  .cal-ev.requested { background: #fdeccd; }
+  .cal-ev.confirmed { background: #dcefe3; }
+  .cal-ev.completed { background: #e8e6ef; }
+  .cal-ev.cancelled { background: #f7dcdc; text-decoration: line-through; opacity: .7; }
+  .cal-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; margin-top: 12px; }
+  .cal-detail-grid dt { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  .cal-detail-grid dd { margin: 2px 0 0; }
+  .cal-days-note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+  @media (max-width: 960px) {
+    .cal-day { min-height: 84px; padding: 5px; }
+    .cal-ev { font-size: 11px; }
+    .cal-detail-grid { grid-template-columns: 1fr; }
+    .cal-title { min-width: 0; font-size: 20px; }
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 14px; }
+    aside nav { flex-direction: row; flex-wrap: wrap; }
+    aside .spacer { display: none; }
+    main { padding: 22px 16px 40px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .split, .grid2, .grid3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login-view" class="login-wrap hidden">
+  <div class="login">
+    <svg width="54" height="54" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d2452a"/><circle cx="20" cy="20" r="12" fill="#fbf5ea"/><path d="M20 9 C27 14, 27 26, 20 31 C13 26, 13 14, 20 9 Z" fill="#2f6b4f"/></svg>
+    <h2>Staff login</h2>
+    <p>Bookings, customers, chats, and the menu.</p>
+    <form id="login-form">
+      <label>Password<input type="password" id="login-pass" autocomplete="current-password"></label>
+      <button class="primary" type="submit">Log in</button>
+      <div class="msg-err" id="login-err"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d2452a"/><circle cx="20" cy="20" r="12" fill="#fbf5ea"/><path d="M20 9 C27 14, 27 26, 20 31 C13 26, 13 14, 20 9 Z" fill="#2f6b4f"/></svg>
+      <div><span id="rest-name">Restaurant</span><small>Staff admin</small></div>
+    </div>
+    <nav>
+      <button data-tab="dash" class="on">Dashboard</button>
+      <button data-tab="bookings">Bookings</button>
+      <button data-tab="customers">Customers</button>
+      <button data-tab="chats">Chats</button>
+      <button data-tab="knowledge">Knowledge</button>
+      <button data-tab="howto">How to use</button>
+    </nav>
+    <div class="spacer"></div>
+    <button class="logout" id="logout">Log out</button>
+  </aside>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="tab-dash">
+      <div class="page-head"><div><h2>Good to see you</h2><p>Here is what needs attention this week.</p></div></div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="s-waiting">–</div><div class="l">Requests waiting to be confirmed</div></div>
+        <div class="stat"><div class="n" id="s-week">–</div><div class="l">Events in the next 7 days</div></div>
+        <div class="stat"><div class="n" id="s-customers">–</div><div class="l">Customers</div></div>
+        <div class="stat"><div class="n" id="s-human">–</div><div class="l">Chats needing a person</div></div>
+      </div>
+      <div class="surface">
+        <h3 style="margin-top:0">Next 7 days</h3>
+        <div id="dash-upcoming"></div>
+      </div>
+      <div class="surface">
+        <h3 style="margin-top:0">Chats needing a person</h3>
+        <div id="dash-human"></div>
+      </div>
+    </section>
+
+    <!-- Bookings -->
+    <section id="tab-bookings" class="hidden">
+      <div class="page-head">
+        <div><h2>Bookings</h2><p>Catering and event requests, with the exact address for each.</p></div>
+        <button class="primary" id="b-new-toggle">+ New booking</button>
+      </div>
+      <div class="cal-bar">
+        <div class="row">
+          <button class="ghost" id="cal-prev" aria-label="Previous month">‹</button>
+          <h3 class="cal-title" id="cal-title"></h3>
+          <button class="ghost" id="cal-next" aria-label="Next month">›</button>
+          <button class="ghost" id="cal-today">Today</button>
+        </div>
+        <div class="seg" id="view-toggle">
+          <button data-view="calendar" class="on">Calendar</button>
+          <button data-view="list">List</button>
+        </div>
+      </div>
+      <div class="surface" id="cal-wrap"><div class="cal" id="cal"></div><p class="cal-days-note">Click a booking to see its details. Click + to add a booking on that day.</p></div>
+      <div class="surface hidden" id="cal-detail"></div>
+
+      <div class="surface hidden" id="list-toolbar">
+        <div class="toolbar">
+          <label>From<input type="date" id="b-from"></label>
+          <label>To<input type="date" id="b-to"></label>
+          <label>Status<select id="b-status"><option value="">All</option><option>requested</option><option>confirmed</option><option>completed</option><option>cancelled</option></select></label>
+          <button class="ghost" id="b-load">Show</button>
+        </div>
+      </div>
+
+      <div class="surface hidden" id="b-new">
+        <h2 style="font-size:24px">New booking</h2>
+        <p class="muted" style="margin:4px 0 18px">From a phone call or walk-in. Staff can book on shorter notice.</p>
+        <form id="b-new-form">
+          <div class="grid3">
+            <label>Customer name<input name="customer_name" required></label>
+            <label>Phone<input name="phone" required></label>
+            <label>Email (optional)<input name="email" type="email"></label>
+          </div>
+          <div class="grid3 gap-top">
+            <label>Event date<input name="event_date" type="date" required></label>
+            <label>Start time<input name="start_time" type="time" required></label>
+            <label>End time<input name="end_time" type="time"></label>
+          </div>
+          <div class="grid3 gap-top">
+            <label>Guests<input name="guest_count" type="number" min="1" required></label>
+            <label>Event type<input name="event_type"></label>
+            <label>Status<select name="status"><option>requested</option><option>confirmed</option></select></label>
+          </div>
+          <div class="grid2 gap-top">
+            <label>Package<select name="package_id" class="pkg-select"><option value="">None</option></select></label>
+            <label>Space<select name="space_id" class="space-select"><option value="">None</option></select></label>
+          </div>
+          <div class="grid2 gap-top">
+            <label>Exact address<textarea name="address" required></textarea></label>
+            <label>Dietary notes<textarea name="dietary_notes"></textarea></label>
+          </div>
+          <label class="gap-top">Notes<textarea name="notes"></textarea></label>
+          <div class="row gap-top"><button class="primary" type="submit">Save booking</button></div>
+          <div class="msg-err" id="b-new-err"></div>
+        </form>
+      </div>
+
+      <div class="surface table-wrap hidden" id="list-wrap">
+        <table>
+          <thead><tr><th>Date &amp; time</th><th>Guests</th><th>Customer</th><th>Event &amp; space</th><th>Address</th><th>Notes</th><th>Status</th></tr></thead>
+          <tbody id="b-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Customers -->
+    <section id="tab-customers" class="hidden">
+      <div class="page-head"><div><h2>Customers</h2><p>Everyone who has sent a request or chatted with us.</p></div></div>
+      <div class="surface toolbar">
+        <label style="flex:1;min-width:240px">Search<input id="c-q" placeholder="Name or phone"></label>
+        <button class="ghost" id="c-search">Search</button>
+      </div>
+      <div class="split">
+        <div class="surface table-wrap" style="padding:8px 10px"><table><thead><tr><th>Name</th><th>Phone</th><th>Bookings</th></tr></thead><tbody id="c-rows"></tbody></table></div>
+        <div class="surface" id="c-detail"><span class="muted">Choose a customer to see their bookings.</span></div>
+      </div>
+    </section>
+
+    <!-- Chats -->
+    <section id="tab-chats" class="hidden">
+      <div class="page-head"><div><h2>Chats</h2><p>Replies here pause the chatbot for that conversation.</p></div></div>
+      <div class="split">
+        <div class="surface chat-list" style="padding:10px"><div id="chat-rows"></div></div>
+        <div class="surface" id="chat-view"><span class="muted">Choose a chat.</span></div>
+      </div>
+    </section>
+
+    <!-- How to use -->
+    <section id="tab-howto" class="hidden guide">
+      <div class="page-head"><div><h2>How to use</h2><p>A quick guide for staff. Read this once, then come back when you need it.</p></div></div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">Log in and find your way around</h3>
+        <p>Type the staff password and click <b>Log in</b>. Use the left menu to move between sections. Click <b>Log out</b> when you finish.</p>
+        <ul>
+          <li><b>Dashboard:</b> requests waiting for you, this week's events, and chats that need a person.</li>
+          <li><b>Bookings:</b> the calendar of events, and the list view.</li>
+          <li><b>Customers:</b> everyone who has booked or chatted with us.</li>
+          <li><b>Chats:</b> conversations from the website chatbot.</li>
+          <li><b>Knowledge:</b> the questions and answers the chatbot can give.</li>
+        </ul>
+      </div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">Booking statuses</h3>
+        <table>
+          <thead><tr><th>Status</th><th>Meaning</th><th>What you do</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill requested">Requested</span></td><td>A guest asked for this event. You haven't answered yet.</td><td><b>Approve</b> to accept it, or <b>Reject</b> to decline it.</td></tr>
+            <tr><td><span class="pill confirmed">Confirmed</span></td><td>You accepted the event.</td><td><b>Mark completed</b> after the event, or <b>Cancel</b> if it's called off.</td></tr>
+            <tr><td><span class="pill completed">Completed</span></td><td>The event has happened.</td><td>Nothing to do.</td></tr>
+            <tr><td><span class="pill cancelled">Cancelled</span></td><td>The event is off.</td><td>Nothing to do.</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">The buttons are the quick way to move a booking through these steps.</p>
+      </div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">Bookings</h3>
+        <h3>Calendar</h3>
+        <ul>
+          <li>Use <b>‹</b> and <b>›</b> to move between months, and <b>Today</b> to jump back to this month.</li>
+          <li>Click a booking to see its full details below the calendar, including the <b>exact address</b>.</li>
+          <li>Click the small <b>+</b> on a day to create a booking for that date.</li>
+          <li>The calendar refreshes every 30 seconds, so new website requests appear on their own.</li>
+        </ul>
+        <h3>List</h3>
+        <p>Click <b>List</b> at the top right. Set the dates and status, then click <b>Show</b>. Each row has the same Approve, Reject, and status buttons.</p>
+        <h3>Space conflicts</h3>
+        <p>If two active bookings use the same space on the same day, the booking shows <i>Same space booked this day</i>. It's a warning only, so check with the guests before approving both.</p>
+        <h3>Adding a booking yourself</h3>
+        <ol>
+          <li>Click <b>+ New booking</b>, or the <b>+</b> on a day in the calendar.</li>
+          <li>Fill in the customer's name and phone, plus an email if you have one.</li>
+          <li>Choose the date, start time, and number of guests. Add the exact address.</li>
+          <li>Choose a package and a space if you know them.</li>
+          <li>Set the status: <b>requested</b> if it still needs a decision, or <b>confirmed</b> if it's agreed.</li>
+          <li>Click <b>Save booking</b>.</li>
+        </ol>
+        <p class="muted">Staff can book on shorter notice than the website allows.</p>
+        <h3>Changing a status</h3>
+        <p>Open a booking in the calendar. The status dropdown lets you set any status, which is useful for fixing mistakes. For everyday steps, use the buttons.</p>
+      </div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">Customers</h3>
+        <ul>
+          <li>Type a name or phone number in <b>Search</b>, then click <b>Search</b>. Leave it blank to see everyone.</li>
+          <li>Click a name to see the phone, email, marketing consent, and every booking for that customer.</li>
+        </ul>
+      </div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">Chats</h3>
+        <p>The chatbot answers from the Knowledge tab. It doesn't take bookings, so guests use the request form for those.</p>
+        <ul>
+          <li>Click a chat on the left to read it. A chat marked <b>needs a person</b> means the guest asked for a staff member.</li>
+          <li><b>Pause the chatbot</b> stops it from replying in that chat. Do this before you reply yourself.</li>
+          <li>Type in the box at the bottom and click <b>Send</b> to reply as staff. This also pauses the chatbot.</li>
+          <li><b>Let the chatbot reply</b> turns it back on.</li>
+          <li><b>Delete chat</b> removes the chat and its messages. The customer record stays.</li>
+        </ul>
+      </div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">Knowledge</h3>
+        <ul>
+          <li>To change an answer, edit its question, keywords, or answer.</li>
+          <li>To add one, click <b>+ Add a question</b> and fill in the fields. To remove one, click <b>Remove</b> under it.</li>
+          <li>Click <b>Save knowledge base</b>. The chatbot uses the new answers right away.</li>
+        </ul>
+        <p><b>Keywords</b> are the words a guest might type, separated by commas, such as <i>price, cost, how much</i>. The chatbot matches them to pick an answer, so add a few.</p>
+      </div>
+
+      <div class="surface">
+        <h3 style="margin-top:0">What staff don't manage</h3>
+        <p>The website editor handles packages, spaces, photos, prices, offers, the restaurant's name, phone, address, opening hours, notice period, and the chatbot's name and tone. If one of these needs to change, tell the website editor.</p>
+        <h3>What the system doesn't do</h3>
+        <ul>
+          <li>It doesn't send emails or texts. When you approve or reject a request, contact the guest by phone or email.</li>
+          <li>It doesn't show a map. Addresses are saved as text.</li>
+          <li>It doesn't track customers' locations.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Knowledge base -->
+    <section id="tab-knowledge" class="hidden">
+      <div class="page-head"><div><h2>Knowledge base</h2><p>The questions the chatbot can answer. Keywords are words a guest might type. Save when you are done.</p></div></div>
+      <div class="surface">
+        <div id="kb-list"></div>
+        <div class="row gap-top">
+          <button class="ghost" id="kb-add" type="button">+ Add a question</button>
+          <button class="primary" id="kb-save" type="button">Save knowledge base</button>
+        </div>
+        <div class="msg-ok" id="kb-ok"></div>
+        <div class="msg-err" id="kb-err"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const todayStr = () => new Date().toLocaleDateString('en-CA');
+  const addDays = (d, n) => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-CA'); };
+
+  async function api(method, url, body) {
+    const res = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (res.status === 401) { showLogin(); throw new Error('Please log in'); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Something went wrong');
+    return data;
+  }
+
+  let meta = null;
+
+  function showLogin() { $('#app').classList.add('hidden'); $('#login-view').classList.remove('hidden'); }
+  async function start() {
+    const me = await api('GET', '/api/admin/me');
+    if (!me.authed) return showLogin();
+    $('#login-view').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    meta = await api('GET', '/api/admin/meta');
+    $('#rest-name').textContent = meta.settings.restaurantName || 'Restaurant';
+    fillSelects();
+    const from = todayStr();
+    $('#b-from').value = from; $('#b-to').value = addDays(from, 14);
+    showTab('dash');
+  }
+
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#login-err').textContent = '';
+    try {
+      await api('POST', '/api/admin/login', { password: $('#login-pass').value });
+      $('#login-pass').value = '';
+      start();
+    } catch (err) { $('#login-err').textContent = err.message; }
+  });
+  $('#logout').addEventListener('click', async () => { await api('POST', '/api/admin/logout').catch(() => {}); location.reload(); });
+
+  // ---------- Tabs ----------
+  const loaders = {};
+  function showTab(name) {
+    $$('aside nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    $$('main > section').forEach((s) => s.classList.toggle('hidden', s.id !== `tab-${name}`));
+    if (loaders[name]) loaders[name]().catch((e) => console.error(e));
+  }
+  $$('aside nav button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  function fillSelects() {
+    const pk = meta.packages.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    const sp = meta.spaces.map((s) => `<option value="${s.id}">${esc(s.name)} (up to ${s.capacity})</option>`).join('');
+    $$('.pkg-select').forEach((sel) => { sel.innerHTML = '<option value="">None</option>' + pk; });
+    $$('.space-select').forEach((sel) => { sel.innerHTML = '<option value="">None</option>' + sp; });
+  }
+
+  // ---------- Dashboard ----------
+  loaders.dash = async () => {
+    const d = await api('GET', '/api/admin/dashboard');
+    $('#s-waiting').textContent = d.waitingCount;
+    $('#s-week').textContent = d.upcoming.length;
+    $('#s-customers').textContent = d.customersTotal;
+    $('#s-human').textContent = d.needsHuman.length;
+    $('#dash-upcoming').innerHTML = d.upcoming.length ? bookingTable(d.upcoming, { compact: true }) : '<span class="muted">No events in the next 7 days.</span>';
+    $('#dash-human').innerHTML = d.needsHuman.length
+      ? '<table><tbody>' + d.needsHuman.map((c) => `<tr><td>${esc(c.full_name || 'Website visitor')}</td><td>${esc(c.handoff_reason || 'needs a person')}</td><td><button class="ghost" data-open-chat="${c.id}">Open</button></td></tr>`).join('') + '</tbody></table>'
+      : '<span class="muted">Nobody is waiting for a person.</span>';
+  };
+  $('#dash-human').addEventListener('click', (e) => {
+    const id = e.target.dataset.openChat;
+    if (id) { showTab('chats'); openChat(id); }
+  });
+
+  // ---------- Bookings ----------
+  function bookingTable(rows, { compact = false } = {}) {
+    return `<div class="table-wrap"><table><thead><tr><th>Date &amp; time</th><th>Guests</th><th>Customer</th><th>Event &amp; space</th><th>Address</th>${compact ? '' : '<th>Notes</th>'}<th>Status</th></tr></thead><tbody>` +
+      rows.map((b) => `<tr>
+        <td>${esc(fmtDate(b.event_date))}<br><span class="muted">${esc(b.start_time)}${b.end_time ? '–' + esc(b.end_time) : ''}</span></td>
+        <td>${esc(b.guest_count)}</td>
+        <td>${esc(b.customer_name)}<br><span class="muted">${esc(b.customer_phone || '')}</span>${b.customer_email ? `<br><span class="muted">${esc(b.customer_email)}</span>` : ''}</td>
+        <td>${esc(b.event_type || '')}${b.package_name ? `<br><span class="muted">${esc(b.package_name)}</span>` : ''}${b.space_name ? `<br><span class="muted">${esc(b.space_name)}</span>` : ''}${b.space_conflicts > 0 ? `<br><span class="pill conflict">Same space booked this day (${b.space_conflicts})</span>` : ''}</td>
+        <td>${b.address ? `${esc(b.address)}` : '<span class="muted">none</span>'}</td>
+        ${compact ? '' : `<td>${b.dietary_notes ? `<b>Dietary:</b> ${esc(b.dietary_notes)}<br>` : ''}${esc(b.notes || '')}</td>`}
+        <td><select data-status="${b.id}" style="width:auto">${meta.statuses.map((s) => `<option value="${s}" ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          <div style="margin-top:6px"><span class="pill ${b.status}">${esc(b.status)}</span> <span class="muted">${esc(b.source)}</span></div></td>
+      </tr>`).join('') + '</tbody></table></div>';
+  }
+
+  // ---------- Calendar view ----------
+  let bookingView = 'calendar';
+  let calMonth = null;          // first day of the month shown
+  let calBookings = [];         // bookings for the visible grid
+  let calSelected = null;       // id of the booking open in the detail panel
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  function setBookingView(v) {
+    bookingView = v;
+    $$('#view-toggle button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+    const cal = v === 'calendar';
+    $('#cal-wrap').classList.toggle('hidden', !cal);
+    $('#cal-detail').classList.toggle('hidden', !cal || !calSelected);
+    $('#list-toolbar').classList.toggle('hidden', cal);
+    $('#list-wrap').classList.toggle('hidden', cal);
+    loaders.bookings().catch((e) => alert(e.message));
+  }
+  $('#view-toggle').addEventListener('click', (e) => { if (e.target.dataset.view) setBookingView(e.target.dataset.view); });
+  function moveMonth(n) {
+    calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1);
+    loaders.bookings().catch((e) => alert(e.message));
+  }
+  $('#cal-prev').addEventListener('click', () => moveMonth(-1));
+  $('#cal-next').addEventListener('click', () => moveMonth(1));
+  $('#cal-today').addEventListener('click', () => { const t = new Date(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); loaders.bookings().catch((e) => alert(e.message)); });
+
+  async function loadCalendar() {
+    if (!calMonth) { const t = new Date(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); }
+    // The grid starts on the Sunday before the 1st and ends on the Saturday after the last day
+    const start = new Date(calMonth);
+    start.setDate(1 - calMonth.getDay());
+    const lastDay = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0);
+    const end = new Date(lastDay);
+    end.setDate(lastDay.getDate() + (6 - lastDay.getDay()) + 1); // exclusive
+    const from = ymd(start), to = ymd(end);
+
+    const { bookings } = await api('GET', `/api/admin/bookings?from=${from}&to=${to}`);
+    calBookings = bookings;
+    const byDay = {};
+    for (const b of bookings) (byDay[b.event_date] = byDay[b.event_date] || []).push(b);
+
+    const today = ymd(new Date());
+    const days = [];
+    for (let d = new Date(start); ymd(d) < to; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+
+    $('#cal-title').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    $('#cal').innerHTML = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="cal-head">${d}</div>`).join('')
+      + days.map((d) => {
+        const key = ymd(d);
+        const list = (byDay[key] || []).sort((a, b) => a.start_time.localeCompare(b.start_time));
+        const cls = ['cal-day', d.getMonth() !== calMonth.getMonth() ? 'other' : '', key === today ? 'today' : ''].join(' ');
+        return `<div class="${cls}">
+          <div class="cal-num"><span class="d">${d.getDate()}</span><button class="cal-add" data-add="${key}" title="New booking on this day">+</button></div>
+          ${list.map((b) => `<button class="cal-ev ${esc(b.status)}" data-booking="${b.id}" title="${esc(b.customer_name)}">${esc(b.start_time)} ${esc(b.customer_name)} · ${esc(b.guest_count)}</button>`).join('')}
+        </div>`;
+      }).join('');
+    renderCalDetail();
+  }
+
+  // Approve / reject buttons for a booking. Requests can be approved or rejected; confirmed ones can be completed or cancelled.
+  function actionButtons(b) {
+    if (b.status === 'requested') {
+      return `<button class="primary" data-act="confirmed" data-id="${b.id}">Approve</button> <button class="danger" data-act="cancelled" data-id="${b.id}">Reject</button>`;
+    }
+    if (b.status === 'confirmed') {
+      return `<button class="ghost" data-act="completed" data-id="${b.id}">Mark completed</button> <button class="danger" data-act="cancelled" data-id="${b.id}">Cancel</button>`;
+    }
+    return '';
+  }
+
+  async function setStatus(id, status) {
+    if (status === 'cancelled' && !confirm('Reject or cancel this booking? It will be marked cancelled. No email is sent automatically.')) return;
+    try { await api('PATCH', `/api/admin/bookings/${id}`, { status }); }
+    catch (err) { alert(err.message); return; }
+    if (bookingView === 'calendar') loadCalendar(); else loaders.bookings();
+  }
+
+  function renderCalDetail() {
+    const b = calBookings.find((x) => x.id === calSelected);
+    const panel = $('#cal-detail');
+    if (!b || bookingView !== 'calendar') { panel.classList.add('hidden'); return; }
+    panel.classList.remove('hidden');
+    panel.innerHTML = `<div class="item-head" style="margin-bottom:6px">
+        <div><h2 style="font-size:24px">${esc(b.customer_name)}</h2><div class="muted">${esc(fmtDate(b.event_date))} · ${esc(b.start_time)}${b.end_time ? '–' + esc(b.end_time) : ''}</div></div>
+        <div class="row">${actionButtons(b)}<select data-status="${b.id}" style="width:auto">${meta.statuses.map((s) => `<option value="${s}" ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <button class="ghost" data-close-detail>Close</button></div>
+      </div>
+      <dl class="cal-detail-grid">
+        <div><dt>Phone</dt><dd>${esc(b.customer_phone || '—')}</dd></div>
+        <div><dt>Email</dt><dd>${esc(b.customer_email || '—')}</dd></div>
+        <div><dt>Guests</dt><dd>${esc(b.guest_count)}</dd></div>
+        <div><dt>Event</dt><dd>${esc(b.event_type || '—')}</dd></div>
+        <div><dt>Package</dt><dd>${esc(b.package_name || '—')}</dd></div>
+        <div><dt>Space</dt><dd>${esc(b.space_name || '—')}${b.space_conflicts > 0 ? ` <span class="pill conflict">Same space booked this day (${b.space_conflicts})</span>` : ''}</dd></div>
+        <div style="grid-column:1/-1"><dt>Exact address</dt><dd>${b.address ? `${esc(b.address)}` : '—'}</dd></div>
+        <div style="grid-column:1/-1"><dt>Dietary notes</dt><dd>${esc(b.dietary_notes || '—')}</dd></div>
+        <div style="grid-column:1/-1"><dt>Notes</dt><dd>${esc(b.notes || '—')}</dd></div>
+        <div><dt>Booked via</dt><dd>${esc(b.source)}</dd></div>
+      </dl>`;
+  }
+
+  $('#cal').addEventListener('click', (e) => {
+    const add = e.target.dataset.add;
+    if (add) {
+      $('#b-new').classList.remove('hidden');
+      $('#b-new-form').event_date.value = add;
+      $('#b-new').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const id = e.target.dataset.booking;
+    if (id) { calSelected = Number(id); renderCalDetail(); $('#cal-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  });
+  $('#cal-detail').addEventListener('click', (e) => {
+    if (e.target.dataset.act) return setStatus(e.target.dataset.id, e.target.dataset.act);
+    if (e.target.dataset.closeDetail !== undefined) { calSelected = null; renderCalDetail(); }
+  });
+  $('#cal-detail').addEventListener('change', async (e) => {
+    const id = e.target.dataset.status;
+    if (!id) return;
+    try { await api('PATCH', `/api/admin/bookings/${id}`, { status: e.target.value }); loadCalendar(); }
+    catch (err) { alert(err.message); }
+  });
+
+  loaders.bookings = async () => {
+    if (bookingView === 'calendar') return loadCalendar();
+    const params = new URLSearchParams({ from: $('#b-from').value, to: $('#b-to').value });
+    if ($('#b-status').value) params.set('status', $('#b-status').value);
+    const { bookings } = await api('GET', `/api/admin/bookings?${params}`);
+    $('#b-rows').innerHTML = bookings.length
+      ? bookings.map((b) => `<tr>
+          <td>${esc(fmtDate(b.event_date))}<br><span class="muted">${esc(b.start_time)}${b.end_time ? '–' + esc(b.end_time) : ''}</span></td>
+          <td>${esc(b.guest_count)}</td>
+          <td>${esc(b.customer_name)}<br><span class="muted">${esc(b.customer_phone || '')}</span>${b.customer_email ? `<br><span class="muted">${esc(b.customer_email)}</span>` : ''}</td>
+          <td>${esc(b.event_type || '')}${b.package_name ? `<br><span class="muted">${esc(b.package_name)}</span>` : ''}${b.space_name ? `<br><span class="muted">${esc(b.space_name)}</span>` : ''}${b.space_conflicts > 0 ? `<br><span class="pill conflict">Same space booked this day (${b.space_conflicts})</span>` : ''}</td>
+          <td>${b.address ? `${esc(b.address)}` : '<span class="muted">none</span>'}</td>
+          <td>${b.dietary_notes ? `<b>Dietary:</b> ${esc(b.dietary_notes)}<br>` : ''}${esc(b.notes || '')}</td>
+          <td><select data-status="${b.id}" style="width:auto">${meta.statuses.map((s) => `<option value="${s}" ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+            <div class="row" style="margin-bottom:6px">${actionButtons(b)}</div><div style="margin-top:6px"><span class="pill ${b.status}">${esc(b.status)}</span> <span class="muted">${esc(b.source)}</span></div></td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" class="muted">No bookings in this range.</td></tr>';
+  };
+  $('#b-load').addEventListener('click', () => loaders.bookings());
+  $('#b-rows').addEventListener('click', (e) => {
+    if (e.target.dataset.act) setStatus(e.target.dataset.id, e.target.dataset.act);
+  });
+  $('#b-rows').addEventListener('change', async (e) => {
+    const id = e.target.dataset.status;
+    if (!id) return;
+    try { await api('PATCH', `/api/admin/bookings/${id}`, { status: e.target.value }); loaders.bookings(); }
+    catch (err) { alert(err.message); }
+  });
+  $('#b-new-toggle').addEventListener('click', () => $('#b-new').classList.toggle('hidden'));
+  $('#b-new-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    $('#b-new-err').textContent = '';
+    const body = Object.fromEntries(new FormData(f).entries());
+    body.marketing_consent = false;
+    try {
+      await api('POST', '/api/admin/bookings', body);
+      f.reset();
+      $('#b-new').classList.add('hidden');
+      loaders.bookings();
+    } catch (err) { $('#b-new-err').textContent = err.message; }
+  });
+
+  // ---------- Customers ----------
+  async function searchCustomers() {
+    const q = $('#c-q').value.trim();
+    const { customers } = await api('GET', `/api/admin/customers?q=${encodeURIComponent(q)}`);
+    $('#c-rows').innerHTML = customers.length
+      ? customers.map((c) => `<tr><td><a href="#" data-cust="${c.id}">${esc(c.full_name)}</a></td><td>${esc(c.phone || '')}</td><td>${c.bookings}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="muted">No customers found.</td></tr>';
+  }
+  loaders.customers = searchCustomers;
+  $('#c-search').addEventListener('click', searchCustomers);
+  $('#c-rows').addEventListener('click', async (e) => {
+    const id = e.target.dataset.cust;
+    if (!id) return;
+    e.preventDefault();
+    const d = await api('GET', `/api/admin/customers/${id}`);
+    $('#c-detail').innerHTML = `<h2 style="font-size:24px">${esc(d.customer.full_name)}</h2>
+      <div class="muted">${esc(d.customer.phone || '')} · ${esc(d.customer.email || 'no email')}</div>
+      <div class="muted">Marketing consent: ${d.customer.promo_consent ? 'yes' : 'no'}</div>
+      <h3>Bookings</h3>${d.bookings.length ? bookingTable(d.bookings, { compact: true }) : '<span class="muted">None yet.</span>'}`;
+  });
+
+  function readForm(f) {
+    const d = Object.fromEntries(new FormData(f).entries());
+    d.active = f.active ? f.active.checked : true;
+    return d;
+  }
+
+  // ---------- Chats ----------
+  loaders.chats = async () => {
+    const { conversations } = await api('GET', '/api/admin/conversations');
+    $('#chat-rows').innerHTML = conversations.length
+      ? conversations.map((c) => `<div class="chat-item" data-chat="${c.id}"><b>${esc(c.full_name || 'Website visitor')}</b>${c.needs_human ? ' <span class="pill requested">needs a person</span>' : ''}${c.ai_paused ? ' <span class="pill">AI paused</span>' : ''}<span class="muted">${esc((c.last_text || '').slice(0, 80))}</span></div>`).join('')
+      : '<div class="muted" style="padding:14px">No chats yet.</div>';
+  };
+  async function openChat(id) {
+    const d = await api('GET', `/api/admin/conversations/${id}`);
+    const c = d.conversation;
+    $('#chat-view').innerHTML = `<h2 style="font-size:24px">${esc(c.full_name || 'Website visitor')}</h2>
+      <div class="muted">${esc(c.phone || '')}</div>
+      <div class="row" style="margin:12px 0">
+        ${c.ai_paused ? `<button class="ghost" data-chat-act="resume" data-id="${c.id}">Let the chatbot reply</button>` : `<button class="ghost" data-chat-act="pause" data-id="${c.id}">Pause the chatbot</button>`}
+        <button class="danger" data-chat-act="delete" data-id="${c.id}">Delete chat</button>
+      </div>
+      <div class="thread">${d.messages.map((m) => `<div class="bubble ${m.direction === 'in' ? 'in' : 'out'}"><div class="muted">${esc(m.sender)}</div>${esc(m.text)}</div>`).join('')}</div>
+      <form id="reply-form" data-id="${c.id}" class="row" style="margin-top:12px">
+        <input name="text" placeholder="Reply as staff (pauses the chatbot)" style="flex:1">
+        <button class="primary" type="submit">Send</button>
+      </form>
+      <div class="msg-err" id="reply-err"></div>`;
+    const th = $('.thread', $('#chat-view'));
+    th.scrollTop = th.scrollHeight;
+  }
+  $('#chat-rows').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-chat]');
+    if (item) openChat(item.dataset.chat);
+  });
+  $('#chat-view').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-chat-act]');
+    if (!b) return;
+    const id = b.dataset.id;
+    try {
+      if (b.dataset.chatAct === 'delete') {
+        if (!confirm('Delete this chat and its messages? The customer record is kept.')) return;
+        await api('DELETE', `/api/admin/conversations/${id}`);
+        $('#chat-view').innerHTML = '<span class="muted">Chat deleted.</span>';
+        return loaders.chats();
+      }
+      await api('POST', `/api/admin/conversations/${id}/${b.dataset.chatAct}`);
+      openChat(id);
+      loaders.chats();
+    } catch (ex) { alert(ex.message); }
+  });
+  $('#chat-view').addEventListener('submit', async (e) => {
+    if (e.target.id !== 'reply-form') return;
+    e.preventDefault();
+    const text = e.target.text.value.trim();
+    if (!text) return;
+    try {
+      await api('POST', `/api/admin/conversations/${e.target.dataset.id}/reply`, { text });
+      openChat(e.target.dataset.id);
+      loaders.chats();
+    } catch (ex) { $('#reply-err').textContent = ex.message; }
+  });
+
+  // ---------- Knowledge base ----------
+  function kbCard(item = { q: '', keywords: [], a: '' }) {
+    const d = document.createElement('div');
+    d.className = 'item kb-item';
+    d.innerHTML = `
+      <label>Question<input data-field="q" value="${esc(item.q)}"></label>
+      <label class="gap-top">Keywords <span class="muted">(comma separated)</span><input data-field="keywords" value="${esc((item.keywords || []).join(', '))}"></label>
+      <label class="gap-top">Answer<textarea data-field="a">${esc(item.a)}</textarea></label>
+      <div class="row gap-top"><button class="danger" type="button" data-kb-del>Remove</button></div>`;
+    return d;
+  }
+  async function loadKb() {
+    const { items } = await api('GET', '/api/admin/knowledge');
+    const list = $('#kb-list');
+    list.innerHTML = '';
+    items.forEach((it) => list.appendChild(kbCard(it)));
+    if (!items.length) list.innerHTML = '<p class="muted">No questions yet. Add one below.</p>';
+  }
+  loaders.knowledge = loadKb;
+  $('#kb-add').addEventListener('click', () => {
+    const list = $('#kb-list');
+    if (list.querySelector('p')) list.innerHTML = '';
+    list.appendChild(kbCard());
+    list.lastElementChild.querySelector('[data-field="q"]').focus();
+  });
+  $('#kb-list').addEventListener('click', (e) => {
+    if (e.target.dataset.kbDel !== undefined) e.target.closest('.kb-item').remove();
+  });
+  $('#kb-save').addEventListener('click', async () => {
+    $('#kb-ok').textContent = ''; $('#kb-err').textContent = '';
+    const items = $$('.kb-item').map((card) => {
+      const get = (f) => card.querySelector(`[data-field="${f}"]`).value;
+      return { q: get('q'), keywords: get('keywords').split(',').map((k) => k.trim()).filter(Boolean), a: get('a') };
+    });
+    const missing = items.findIndex((i) => !i.q.trim() || !i.a.trim());
+    if (missing !== -1) { $('#kb-err').textContent = `Question ${missing + 1} needs both a question and an answer.`; return; }
+    try {
+      await api('PUT', '/api/admin/knowledge', { items });
+      $('#kb-ok').textContent = 'Saved. The chatbot uses the new answers now.';
+      loadKb();
+    } catch (ex) { $('#kb-err').textContent = ex.message; }
+  });
+
+  // Keep bookings current: website requests appear without a page reload
+  setInterval(() => {
+    if (!document.hidden && !$('#tab-bookings').classList.contains('hidden')) loaders.bookings().catch(() => {});
+  }, 30000);
+
+  start().catch(() => showLogin());
+})();
+</script>
+</body>
+</html>

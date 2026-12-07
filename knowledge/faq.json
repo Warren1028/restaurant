@@ -1,0 +1,140 @@
+[
+  {
+    "q": "How do I request catering or an event?",
+    "keywords": [
+      "request",
+      "book",
+      "reserve",
+      "reservation",
+      "catering",
+      "event",
+      "party",
+      "private",
+      "how to"
+    ],
+    "a": "Use the \"Request an event\" button on this page. Tell us the date, the number of guests, the event type, and the exact address for the event or delivery. Our team confirms every request by email or phone."
+  },
+  {
+    "q": "How much does catering cost?",
+    "keywords": [
+      "price",
+      "cost",
+      "how much",
+      "pricing",
+      "rate",
+      "fee",
+      "quote",
+      "magkano",
+      "cuanto",
+      "precio"
+    ],
+    "a": "Pricing depends on the package, the number of guests, and the date. Our packages on this page show a starting price, and our team confirms the final quote for your event."
+  },
+  {
+    "q": "How far in advance should I book?",
+    "keywords": [
+      "advance",
+      "notice",
+      "how early",
+      "how soon",
+      "lead time",
+      "last minute",
+      "same day",
+      "urgent"
+    ],
+    "a": "Please send your request at least a few days ahead so we can plan. For last-minute requests, call us and we will do our best to help."
+  },
+  {
+    "q": "Do you deliver?",
+    "keywords": [
+      "deliver",
+      "delivery",
+      "drop off",
+      "pickup",
+      "pick up",
+      "pick-up"
+    ],
+    "a": "Yes, we can deliver catering orders. Enter the exact delivery address in the request form, and our team will confirm whether it is within our delivery area and what the delivery fee is."
+  },
+  {
+    "q": "Do you have a minimum number of guests?",
+    "keywords": [
+      "minimum",
+      "min",
+      "how many guests",
+      "small group",
+      "headcount"
+    ],
+    "a": "Some packages have a minimum number of guests, which is listed with each package. Tell us your headcount in the request form and we will suggest the right package."
+  },
+  {
+    "q": "Can you accommodate allergies or dietary needs?",
+    "keywords": [
+      "allergy",
+      "allergies",
+      "allergic",
+      "gluten",
+      "vegan",
+      "vegetarian",
+      "halal",
+      "dietary",
+      "celiac",
+      "nut"
+    ],
+    "a": "We can help with many dietary needs. Please note your allergies and dietary needs in the request form under \"Dietary notes\", and call us so our team can confirm what is safe for your guests."
+  },
+  {
+    "q": "What spaces can I book for an event?",
+    "keywords": [
+      "space",
+      "room",
+      "venue",
+      "patio",
+      "dining room",
+      "capacity",
+      "how many people",
+      "seat"
+    ],
+    "a": "We have event spaces of different sizes, each with a maximum number of guests. The spaces are listed on this page, and you can choose one in the request form."
+  },
+  {
+    "q": "Can I change or cancel my request?",
+    "keywords": [
+      "cancel",
+      "change",
+      "reschedule",
+      "modify",
+      "update",
+      "move my"
+    ],
+    "a": "Yes. Please call us or reply to the confirmation email as soon as you can, and our team will update your request."
+  },
+  {
+    "q": "What are your hours?",
+    "keywords": [
+      "hour",
+      "open",
+      "close",
+      "closing",
+      "time",
+      "when are you",
+      "horario",
+      "abierto"
+    ],
+    "a": "Our opening hours are shown at the bottom of this page. Call us if you need holiday hours."
+  },
+  {
+    "q": "Where are you located?",
+    "keywords": [
+      "where",
+      "address",
+      "location",
+      "located",
+      "direction",
+      "parking",
+      "direccion",
+      "donde"
+    ],
+    "a": "Our address and phone number are shown at the bottom of this page."
+  }
+]

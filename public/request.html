@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Request an event | Restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#fbf5ea; --linen:#f3e9d7; --tomato:#d2452a; --tomato-dark:#a93219; --saffron:#f2a93b; --basil:#2f6b4f; --espresso:#2b1d14; --muted:#7a6b5d; --line:#e6d9c3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Outfit, system-ui, sans-serif; color: var(--espresso); line-height:1.55;
+    background: radial-gradient(800px 420px at 90% -10%, #f7d9a8 0%, transparent 60%), radial-gradient(700px 400px at -10% 110%, #e4ead2 0%, transparent 60%), var(--cream); min-height: 100vh; }
+  h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; line-height: 1.1; margin: 0; }
+  h1 em { font-style: italic; color: var(--tomato); }
+  a { color: inherit; }
+  .wrap { width: min(780px, 92vw); margin: 0 auto; }
+  header.site { position: sticky; top: 0; z-index: 10; background: rgba(251,245,234,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header.site .wrap { width: min(1160px, 92vw); display:flex; justify-content: space-between; align-items:center; padding: 14px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-family: Fraunces, serif; font-size: 22px; font-weight: 700; text-decoration: none; }
+  .brand svg { width: 34px; height: 34px; }
+  .back { text-decoration: none; color: var(--muted); font-weight: 500; }
+  .back:hover { color: var(--espresso); }
+  .intro { padding: 56px 0 30px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:10px; text-transform: uppercase; letter-spacing: .18em; font-size: 12px; font-weight: 600; color: var(--tomato); }
+  .eyebrow::before { content:""; width: 26px; height: 2px; background: var(--saffron); border-radius: 2px; }
+  .intro h1 { font-size: clamp(40px, 5.6vw, 64px); margin: 14px 0 14px; }
+  .lead { color: var(--muted); margin: 0; font-size: 17px; max-width: 52ch; }
+  form { display: grid; gap: 22px; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 34px; box-shadow: 0 30px 60px -40px rgba(43,29,20,.35); margin-bottom: 60px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+  legend { font-family: Fraunces, serif; font-size: 22px; font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+  legend::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); }
+  .two { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--espresso); }
+  label .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+  input, select, textarea { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); color: var(--espresso); transition: border-color .2s, box-shadow .2s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--tomato); box-shadow: 0 0 0 4px rgba(210,69,42,.15); background: #fff; }
+  textarea { min-height: 84px; resize: vertical; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--muted); font-size: 14px; }
+  .check input { margin-top: 3px; accent-color: var(--tomato); }
+  .submit-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; padding: 16px 28px; border: 0; border-radius: 999px; background: var(--tomato); color: #fff; cursor: pointer; box-shadow: 0 12px 26px -12px rgba(210,69,42,.8); transition: transform .2s, background .2s; }
+  button:hover { background: var(--tomato-dark); transform: translateY(-2px); }
+  button:disabled { opacity: .6; cursor: default; transform: none; }
+  .note { color: var(--muted); font-size: 14px; }
+  #status { font-size: 16px; padding: 14px 18px; border-radius: 16px; display: none; }
+  #status:not(:empty) { display: block; }
+  #status.error { background: #fbe3dd; color: #8a1f0f; }
+  #status.ok { background: #dff0e5; color: var(--basil); font-weight: 600; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } form { padding: 22px; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#d2452a"/><circle cx="20" cy="20" r="12" fill="#fbf5ea"/><path d="M20 9 C27 14, 27 26, 20 31 C13 26, 13 14, 20 9 Z" fill="#2f6b4f"/></svg>
+      <span id="brand-name">Restaurant</span>
+    </a>
+    <a class="back" href="/">← Back to home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <div class="eyebrow">Catering &amp; events</div>
+    <h1>Request <em>your event</em></h1>
+    <p class="lead" style="margin-top:14px">Tell us about your event. Our team reviews every request and confirms by email or phone. Please request at least <span id="notice">a few</span> days ahead.</p>
+  </div>
+
+  <form id="req-form" novalidate>
+    <fieldset>
+      <legend>Your details</legend>
+      <div class="two">
+        <label>Full name<input name="name" required autocomplete="name"></label>
+        <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit US number"></label>
+      </div>
+      <label>Email <span class="hint">(for your confirmation)</span><input name="email" type="email" required autocomplete="email"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your event</legend>
+      <div class="two">
+        <label>Event type
+          <select name="eventType">
+            <option value="">Choose one</option>
+            <option>Catering pickup</option>
+            <option>Catering delivery</option>
+            <option>Birthday</option>
+            <option>Wedding or engagement</option>
+            <option>Corporate or office</option>
+            <option>Private dinner</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Package <span class="hint">(optional)</span>
+          <select name="packageId" id="package-select"><option value="">Not sure yet</option></select>
+        </label>
+      </div>
+      <div class="two">
+        <label>Event date<input name="eventDate" type="date" required></label>
+        <label>Number of guests<input name="guestCount" type="number" min="1" max="1000" required></label>
+      </div>
+      <div class="two">
+        <label>Start time<input name="startTime" type="time" required></label>
+        <label>End time <span class="hint">(optional)</span><input name="endTime" type="time"></label>
+      </div>
+      <label>Space <span class="hint">(optional)</span>
+        <select name="spaceId" id="space-select"><option value="">No preference</option></select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Where</legend>
+      <label>Exact address for the event or delivery
+        <span class="hint">Include the street, building or suite, city, and ZIP code. We use this to plan delivery and setup.</span>
+        <textarea name="address" required rows="2" placeholder="Street, suite, city, state, ZIP"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Anything else</legend>
+      <label>Allergies and dietary needs <span class="hint">(please be specific)</span>
+        <textarea name="dietaryNotes"></textarea>
+      </label>
+      <label>Notes for our team <span class="hint">(optional)</span>
+        <textarea name="notes"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" name="marketingConsent"> I agree to receive offers and news from the restaurant by email. You can change this later.</label>
+    </fieldset>
+
+    <div class="submit-row">
+      <button type="submit" id="submit-btn">Send request</button>
+      <span class="note">We reply by email or phone.</span>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script>
+(function () {
+  const form = document.getElementById('req-form');
+  const status = document.getElementById('status');
+  const btn = document.getElementById('submit-btn');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  if (window.Lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  }
+
+  fetch('/api/public/info').then((r) => r.json()).then((info) => {
+    document.getElementById('brand-name').textContent = info.restaurant.name;
+    document.title = `Request an event | ${info.restaurant.name}`;
+    document.getElementById('notice').textContent = info.restaurant.minNoticeDays;
+    document.getElementById('package-select').insertAdjacentHTML('beforeend',
+      info.packages.map((p) => `<option value="${p.id}">${esc(p.name)}${p.min_guests ? ` (min ${esc(p.min_guests)})` : ''}</option>`).join(''));
+    document.getElementById('space-select').insertAdjacentHTML('beforeend',
+      info.spaces.map((s) => `<option value="${s.id}">${esc(s.name)} (up to ${esc(s.capacity)})</option>`).join(''));
+  }).catch(() => { status.className = 'error'; status.textContent = 'We could not load the options. Please refresh the page.'; });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.className = ''; status.textContent = '';
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.marketingConsent = form.marketingConsent.checked;
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/public/request', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data),
+      });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || 'Something went wrong.');
+      form.reset();
+      status.className = 'ok';
+      status.textContent = out.message;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      status.className = 'error';
+      status.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

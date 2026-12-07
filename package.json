@@ -1,0 +1,18 @@
+{
+  "name": "restaurant-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Restaurant website for catering and events, with event requests (including the exact address), a staff admin, and a knowledge-base chatbot",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/booking.test.js",
+    "db:setup": "node scripts/migrate.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
