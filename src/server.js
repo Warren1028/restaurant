@@ -354,6 +354,13 @@ function createServer({ db, adminPassword }) {
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
+      // Vercel's rewrite (vercel.json) sends every request to /api/index?p=<real path>. Put the real path back.
+      if (url.pathname === '/api/index' && url.searchParams.has('p')) {
+        const real = '/' + url.searchParams.get('p').replace(/^\/+/, '');
+        url.searchParams.delete('p');
+        url.pathname = real;
+        req.url = url.pathname + url.search;
+      }
       if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
       return serveStatic(req, res, url);
     } catch (err) {
